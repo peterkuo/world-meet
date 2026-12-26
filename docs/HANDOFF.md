@@ -65,3 +65,11 @@ node tools/preview.mjs
 - Beta 期尚未翻譯其餘 16 種 UI 語系，轉正移除 `Beta` 標記前需補齊並通過 5 角色黑盒假人驗貨（Persona QA）。
 - 尚未支援多組命名團隊清單切換（目前透過 JSON 匯出／匯入覆蓋進階需求，維持主畫面 80/20 極簡）。
 - 尚未建立 GitHub 遠端倉與 Pages，統一交由「GH 發布員」單線發布。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T16:39:21.674Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/world-meet（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/world-meet/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs world-meet --sync --queue` 投遞至 `webApps` 待合批收錄。
