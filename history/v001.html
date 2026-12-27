@@ -1,0 +1,3401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="World Meet — compare unlimited cities side by side, spot golden overlap hours, and copy clean multi-timezone meeting invites. Zero ads, 100% offline-ready.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="World Meet — Cross-Timezone Meeting Planner">
+  <meta property="og:description" content="Compare unlimited cities side by side, highlight golden overlap hours, and copy multi-timezone meeting invites with zero ads.">
+  <title>World Meet</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efeee6;
+  --ink: #222c26;
+  --muted: #55615a;
+  --accent: #2f5b49;
+  --accent-hover: #24483a;
+  --accent-soft: #e2ede7;
+  --gold: #8c600b;
+  --gold-fill: #f6e3ad;
+  --gold-soft: #fcf4de;
+  --gold-border: #d8b256;
+  --work-bg: #eef4f0;
+  --flex-bg: #f4efe0;
+  --night-bg: #e6e5dc;
+  --line: #dfded3;
+  --line-strong: #c9c7ba;
+  --danger: #993737;
+  --danger-soft: #f8e9e9;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 28px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+@supports (height: 1svh) {
+  :root {
+    --top-gap: clamp(28px, 4.2svh, 52px);
+  }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --top-gap: 18px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body {
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(28px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.error-banner {
+  width: min(100%, 72rem);
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  border: 1px solid #dfb4b4;
+  color: var(--danger);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+.error-banner[hidden] { display: none; }
+.error-banner button {
+  background: var(--danger);
+  color: #fff;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.shell {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-group {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: clamp(1.22rem, 3vw, 1.52rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.meta-line {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  user-select: text;
+  white-space: nowrap;
+}
+
+.meta-line small {
+  font-size: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.beta-tag {
+  color: var(--muted);
+}
+
+.author-tag {
+  margin-inline-start: 2px;
+  color: #6b766f;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+pre:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.98rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.lang-quick {
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  padding-inline: 10px;
+}
+
+.icon-btn:hover { background: var(--surface-alt); border-color: var(--line-strong); }
+.icon-btn:active { filter: brightness(0.94); }
+
+/* Controls Bar */
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+}
+
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-group {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.option-group {
+  flex: 0 1 auto;
+}
+
+.step-btn {
+  min-width: 40px;
+  min-height: var(--tap-min);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.step-btn:hover { background: var(--surface-alt); }
+.step-btn:active { filter: brightness(0.94); }
+
+.date-input {
+  min-height: var(--tap-min);
+  min-width: 0;
+  flex: 1 1 132px;
+  max-width: 170px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-btn, .compact-select {
+  min-height: var(--tap-min);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+.compact-select {
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.format-btn {
+  font-variant-numeric: tabular-nums;
+  min-width: 56px;
+}
+
+.chip-btn:hover, .compact-select:hover {
+  background: var(--surface-alt);
+  border-color: var(--line-strong);
+}
+
+.add-city-btn {
+  min-height: var(--tap-min);
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+.add-city-btn:hover { background: #d4e6dc; }
+.add-city-btn:active { filter: brightness(0.94); }
+
+/* Overlap Recommendations */
+.overlap-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.overlap-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.overlap-summary {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.overlap-summary.is-golden {
+  color: var(--gold);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid #0001;
+}
+.swatch-gold { background: var(--gold-fill); border-color: var(--gold-border); }
+.swatch-work { background: var(--work-bg); border-color: #bdd1c5; }
+.swatch-flex { background: var(--flex-bg); border-color: #ddd2b4; }
+.swatch-night { background: var(--night-bg); border-color: #cbc9bc; }
+
+.overlap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.overlap-chip {
+  min-height: 40px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.overlap-chip.golden {
+  background: var(--gold-soft);
+  border-color: var(--gold-border);
+  color: #6b4906;
+}
+
+.overlap-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.overlap-chip:hover { filter: brightness(0.96); }
+
+/* Timeline Card */
+.timeline-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scrubber-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scrubber-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scrubber-label {
+  font-weight: 600;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cities-count {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slider-wrap {
+  position: relative;
+  height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.slider-heat {
+  position: absolute;
+  inset: 12px 10px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+
+#timeSlider {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+#timeSlider::-webkit-slider-runnable-track {
+  height: 10px;
+  background: transparent;
+  border-radius: 999px;
+}
+
+#timeSlider::-moz-range-track {
+  height: 10px;
+  background: transparent;
+  border-radius: 999px;
+}
+
+#timeSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 2px 6px #0003;
+  cursor: grab;
+}
+
+#timeSlider::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 2px 6px #0003;
+  cursor: grab;
+}
+
+#timeSlider:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.06); }
+#timeSlider:active::-moz-range-thumb { cursor: grabbing; transform: scale(1.06); }
+
+/* Desktop Matrix Axis (hidden on mobile < 900px) */
+.axis-row {
+  display: none;
+}
+
+.city-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* City Row (Mobile-first stacked card) */
+.city-row {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+.city-row.is-home {
+  background: var(--surface);
+  border-color: #b7cbbd;
+  box-shadow: 0 1px 0 #2f5b4910;
+}
+
+.city-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.city-name-block {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.city-name-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.city-name {
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.home-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.city-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dst-pill {
+  background: var(--gold-soft);
+  color: var(--gold);
+  border: 1px solid var(--gold-border);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.city-time-block {
+  text-align: end;
+  flex-shrink: 0;
+}
+
+.city-range {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.city-date-line {
+  font-size: 0.76rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-shift {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+/* Interactive 24-hour strip */
+.track-wrap {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--night-bg);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.track-grid {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  height: 36px;
+}
+
+.hour-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  border-inline-end: 1px solid #0000000b;
+  position: relative;
+}
+
+.hour-cell:last-child { border-inline-end: 0; }
+.hour-cell.work { background: var(--work-bg); color: #2a4738; font-weight: 500; }
+.hour-cell.flex { background: var(--flex-bg); color: #675731; }
+.hour-cell.night { background: var(--night-bg); color: #696a61; }
+.hour-cell.golden::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: var(--gold-border);
+}
+.hour-cell.compromise::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: #c7d4cb;
+}
+
+/* On narrow mobile screens, only label every 6th hour cleanly to prevent clutter */
+.hour-cell .hr-txt {
+  display: none;
+}
+.hour-cell.tick-label .hr-txt {
+  display: inline;
+  font-size: 0.64rem;
+}
+
+.selection-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #2f5b4926;
+  border-inline: 2px solid var(--accent);
+  border-block: 2px solid var(--accent);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+/* Row action bar */
+.city-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.status-pill.work { background: var(--accent-soft); color: var(--accent); }
+.status-pill.flex { background: var(--gold-soft); color: var(--gold); }
+.status-pill.night { background: var(--surface-alt); color: var(--muted); }
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.row-btn {
+  min-width: 38px;
+  min-height: 38px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.row-btn:hover { background: var(--surface-alt); color: var(--ink); border-color: var(--line); }
+.row-btn.is-active { color: var(--gold); }
+.row-btn.remove-btn:hover { background: var(--danger-soft); color: var(--danger); border-color: #e4c2c2; }
+.row-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* Desktop Matrix Layout (>= 900px) */
+@media (min-width: 900px) {
+  .scrubber-row {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding-inline: 10px;
+  }
+
+  .scrubber-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .slider-heat {
+    inset: 12px 0;
+  }
+
+  .axis-row {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 12px;
+    align-items: end;
+    padding-inline: 10px;
+  }
+
+  .axis-spacer {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .axis-hours {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+  }
+
+  .axis-cell {
+    text-align: center;
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+  }
+
+  .axis-cell.golden {
+    color: var(--gold);
+    font-weight: 700;
+    border-bottom-color: var(--gold-border);
+  }
+
+  .axis-cell.compromise {
+    border-bottom-color: #bfd0c5;
+  }
+
+  .city-list {
+    gap: 6px;
+  }
+
+  .city-row {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    row-gap: 4px;
+    align-items: center;
+    padding: 8px 10px;
+  }
+
+  .city-meta {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+  }
+
+  .city-foot {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .track-wrap {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .track-grid {
+    height: 100%;
+    min-height: 54px;
+  }
+
+  .hour-cell .hr-txt {
+    display: inline;
+    font-size: 0.7rem;
+  }
+
+  .row-btn {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+
+/* Invite Card */
+.invite-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.invite-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.invite-top h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.title-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.invite-preview {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .invite-preview {
+    font-size: 0.78rem;
+    padding: 10px 11px;
+  }
+}
+
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primary-btn, .secondary-btn, .danger-ghost-btn {
+  min-height: var(--tap-min);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: #fff;
+  flex: 1 1 160px;
+}
+.primary-btn:hover { background: var(--accent-hover); }
+.primary-btn:active { filter: brightness(0.94); }
+
+.secondary-btn {
+  background: var(--bg);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  flex: 0 1 auto;
+}
+.secondary-btn:hover { background: var(--surface-alt); }
+.secondary-btn:active { filter: brightness(0.94); }
+
+.danger-ghost-btn {
+  background: transparent;
+  border-color: #dec1c1;
+  color: var(--danger);
+  font-weight: 500;
+}
+.danger-ghost-btn:hover { background: var(--danger-soft); }
+
+.full-btn { width: 100%; }
+
+/* Dialogs */
+dialog {
+  color: var(--ink);
+  width: min(94vw, 31rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 18px 20px;
+  box-shadow: 0 16px 40px #1f28222e;
+}
+
+dialog::backdrop {
+  background: #1f272259;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.dialog-foot {
+  margin-top: 12px;
+}
+
+.city-search {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 0.96rem;
+}
+
+.dialog-subhead {
+  margin: 12px 0 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.popular-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pop-chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.84rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pop-chip.added {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.city-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 44dvh;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+}
+
+.city-result-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.city-result-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 6px;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.city-result-btn:hover { background: var(--bg); }
+.city-result-btn.added { background: var(--accent-soft); }
+
+.cr-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cr-title { font-weight: 600; font-size: 0.94rem; }
+.cr-sub { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.cr-right {
+  text-align: end;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cr-time { font-weight: 600; font-size: 0.9rem; display: block; }
+.cr-badge { font-size: 0.74rem; color: var(--accent); font-weight: 600; }
+
+/* Help & Preferences */
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.pref-select {
+  min-height: var(--tap-min);
+  min-width: max(7.4rem, 112px);
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+.prefs-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.prefs-box h3 {
+  margin: 0 0 6px;
+  font-size: 0.96rem;
+}
+
+.pref-label {
+  margin: 0 0 6px;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.work-hours-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.inline-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+}
+
+.inline-field .pref-select {
+  min-width: 88px;
+  background: var(--surface);
+}
+
+.muted-note {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+.guide-section p { margin: 0; }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  text-decoration: none;
+  text-align: center;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+#offline:hover { background: #e3e2d8; }
+
+#update[hidden] { display: none; }
+#update {
+  min-height: var(--tap-min);
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-alt);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; color: var(--muted); }
+
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  background: var(--surface-alt);
+  text-decoration: none;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+dialog h3 {
+  margin: 14px 0 4px;
+  font-size: 0.96rem;
+}
+dialog p {
+  margin-top: 4px;
+  font-size: 0.92rem;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+footer p { margin: 0 0 8px; }
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Top-Layer Toast + Undo */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 14px 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 8px 24px #0004;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  z-index: 9999;
+}
+#toast:popover-open,
+#toast.show {
+  display: inline-flex;
+}
+
+.toast-undo {
+  background: var(--surface);
+  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 4px 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+.toast-undo[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorBannerText">Something went wrong while running this page. Your browser data is safe.</span>
+    <button id="errorResetBtn" type="button" data-text="errorResetBtn">Reset &amp; reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="app-header">
+      <div class="brand-group">
+        <h1 class="brand-title" data-text="appTitle">World Meet</h1>
+        <p class="meta-line" dir="ltr">
+          <small id="version">v001</small>
+          <span class="beta-tag">· <span data-text="betaBadge">Beta</span></span>
+          <span class="author-tag">by TaiOne</span>
+        </p>
+      </div>
+      <div class="header-actions">
+        <button id="langQuick" class="icon-btn lang-quick" type="button" aria-label="Switch language">繁</button>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Meeting controls">
+      <div class="control-group date-group">
+        <button id="prevDay" class="step-btn" type="button" aria-label="Previous day">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <input id="meetingDate" class="date-input" type="date" aria-label="Meeting date">
+        <button id="nextDay" class="step-btn" type="button" aria-label="Next day">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+        <button id="todayBtn" class="chip-btn" type="button" data-text="today">Today</button>
+      </div>
+      <div class="control-group option-group">
+        <select id="durationSelect" class="compact-select" aria-label="Duration">
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+          <option value="60" selected>60 min</option>
+          <option value="90">90 min</option>
+          <option value="120">2 h</option>
+        </select>
+        <button id="formatToggle" class="chip-btn format-btn" type="button" dir="ltr">24H</button>
+        <button id="addCityBtn" class="add-city-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-text="addCity">Add city</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="overlap-panel" aria-live="polite">
+      <div class="overlap-header">
+        <span id="overlapSummary" class="overlap-summary"></span>
+        <div class="legend" aria-hidden="true">
+          <span class="legend-item"><i class="swatch swatch-gold"></i><span data-text="overlapHeading">Best</span></span>
+          <span class="legend-item"><i class="swatch swatch-work"></i><span data-text="legendWorking">Working</span></span>
+          <span class="legend-item"><i class="swatch swatch-flex"></i><span data-text="legendFlex">Flexible</span></span>
+          <span class="legend-item"><i class="swatch swatch-night"></i><span data-text="legendNight">Night</span></span>
+        </div>
+      </div>
+      <div id="overlapChips" class="overlap-chips"></div>
+    </section>
+
+    <section class="timeline-card" aria-label="Timezone timeline">
+      <div class="scrubber-row">
+        <div class="scrubber-info">
+          <span id="scrubberLabel" class="scrubber-label"></span>
+          <span id="citiesCount" class="cities-count"></span>
+        </div>
+        <div class="slider-wrap">
+          <div id="sliderHeat" class="slider-heat" aria-hidden="true"></div>
+          <input id="timeSlider" type="range" min="0" max="47" step="1" value="42" aria-label="Meeting start time">
+        </div>
+      </div>
+
+      <div id="axisRow" class="axis-row" aria-hidden="true">
+        <div class="axis-spacer" id="axisHomeLabel"></div>
+        <div id="axisHours" class="axis-hours"></div>
+      </div>
+
+      <div id="cityList" class="city-list"></div>
+    </section>
+
+    <section class="invite-card" aria-labelledby="inviteHeading">
+      <div class="invite-top">
+        <h2 id="inviteHeading" data-text="inviteHeading">Meeting invite</h2>
+        <input id="meetingTitle" class="title-input" type="text" maxlength="100" placeholder="Optional title (e.g., Weekly Product Sync)">
+      </div>
+      <pre id="invitePreview" class="invite-preview" tabindex="0"></pre>
+      <div class="invite-actions">
+        <button id="copyInviteBtn" class="primary-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copyInvite">Copy invite</span>
+        </button>
+        <button id="copyShareBtn" class="secondary-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span data-text="copyShare">Share link</span>
+        </button>
+        <button id="exportIcsBtn" class="secondary-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 14v4M10 16h4"/></svg>
+          <span data-text="exportIcs">Export .ics</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="cityDialog" class="city-dialog" aria-labelledby="cityDialogTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="cityDialogTitle" data-text="cityDialogTitle">Add cities</h2>
+      <button id="closeCityDialog" class="icon-btn" aria-label="Close">×</button>
+    </form>
+    <input id="citySearch" class="city-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search city, country, code…">
+    <p class="dialog-subhead" data-text="cityPopular">Popular hubs</p>
+    <div id="popularChips" class="popular-chips"></div>
+    <ul id="cityResults" class="city-results"></ul>
+    <form method="dialog" class="dialog-foot">
+      <button id="doneCityDialog" class="secondary-btn full-btn" data-text="done">Done</button>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="pref-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" class="pref-select" aria-label="Language"></select>
+    </div>
+
+    <div class="prefs-box">
+      <h3 data-text="prefsHeading">Preferences &amp; backup</h3>
+      <p class="pref-label" data-text="workHoursLabel">Core working hours (local time)</p>
+      <div class="work-hours-row">
+        <label class="inline-field">
+          <span data-text="workStartLabel">Start</span>
+          <select id="workStart" class="pref-select"></select>
+        </label>
+        <label class="inline-field">
+          <span data-text="workEndLabel">End</span>
+          <select id="workEnd" class="pref-select"></select>
+        </label>
+      </div>
+      <p class="muted-note" data-text="backupHelp"></p>
+      <div class="backup-actions">
+        <button id="exportJsonBtn" class="secondary-btn" type="button" data-text="exportJson">Export JSON backup</button>
+        <button id="importJsonBtn" class="secondary-btn" type="button" data-text="importJson">Import JSON backup</button>
+        <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+        <button id="resetDefaultsBtn" class="danger-ghost-btn" type="button" data-text="resetDefaults">Reset to defaults</button>
+      </div>
+    </div>
+
+    <div class="guide-section">
+      <p id="guideIntro"></p>
+      <p id="guideOverlap"></p>
+      <p id="guideDst"></p>
+      <p id="guidePrivacy"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=world-meet&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="moreTools" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreTools">Explore more apps by TaiOne ↗ (opens in a new tab)</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" class="toast-undo" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Beta v001 ships bilingual English + Traditional Chinese (zh-TW).
+// Unsupported primary browser languages fall back strictly to English.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "World Meet",
+    "betaBadge": "Beta",
+    "langSwitchLabel": "Switch language",
+    "langShort": "繁",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "done": "Done",
+    "dateLabel": "Meeting date",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "today": "Today",
+    "durationLabel": "Duration",
+    "minUnit": "min",
+    "hrUnit": "h",
+    "addCity": "Add city",
+    "cityDialogTitle": "Add cities",
+    "citySearchPlaceholder": "Search city, country, code (e.g. Tokyo, TYO, IST)…",
+    "cityPopular": "Popular hubs",
+    "cityAdded": "Added",
+    "cityAddedToast": "Added {city}",
+    "cityRemovedToast": "Removed {city}",
+    "cityAlreadyHome": "Already your home timezone",
+    "cityNoResults": "No matching cities found.",
+    "cityHomeHint": "Set as home reference",
+    "cityHomeActive": "Home reference",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "removeCity": "Remove city",
+    "undo": "Undo",
+    "sliderLabel": "Meeting time in {city}",
+    "overlapHeading": "Best times",
+    "overlapAllWorking": "Golden overlap · all in working hours ({count})",
+    "overlapCompromise": "Best compromise · no single hour fits everyone’s work hours",
+    "overlapSingle": "Single city · full working hours highlighted",
+    "legendWorking": "Working",
+    "legendFlex": "Flexible",
+    "legendNight": "Night",
+    "legendSelected": "Selected",
+    "statusWorking": "Working",
+    "statusFlex": "Flexible",
+    "statusNight": "Night",
+    "dayNext": "+1 day",
+    "dayPrev": "-1 day",
+    "dstTag": "DST",
+    "inviteHeading": "Meeting invite",
+    "meetingTitlePlaceholder": "Optional title (e.g., Weekly Product Sync)",
+    "copyInvite": "Copy invite",
+    "copyShare": "Share link",
+    "exportIcs": "Export .ics",
+    "copiedInvite": "Invite text copied",
+    "copiedShare": "Summary & share link copied",
+    "copyFailed": "Copy blocked — please select and copy the text manually.",
+    "icsExported": "Calendar file (.ics) downloaded",
+    "defaultMeetingTitle": "Meeting",
+    "prefsHeading": "Preferences & backup",
+    "workHoursLabel": "Core working hours (local time)",
+    "workStartLabel": "Start",
+    "workEndLabel": "End",
+    "backupHelp": "Your cities, home timezone, duration, clock format, and working hours stay in this browser. Export a JSON backup anytime.",
+    "exportJson": "Export JSON backup",
+    "importJson": "Import JSON backup",
+    "resetDefaults": "Reset to defaults",
+    "backupExported": "Backup exported (JSON)",
+    "backupImported": "Backup restored",
+    "backupInvalid": "Could not read backup file. Please choose a valid World Meet JSON backup.",
+    "resetDone": "Reset to default cities",
+    "errorBannerText": "Something went wrong while running this page. Your browser data is safe.",
+    "errorResetBtn": "Reset & reload",
+    "guideIntro": "Compare **unlimited cities** side by side with zero ads. Drag the time slider, tap any hour bar, or pick a golden slot above to move every timezone together.",
+    "guideOverlap": "**Golden overlap** marks slots where every city is inside your core working hours. When cities span too many hours, World Meet ranks the **best compromise** times automatically.",
+    "guideDst": "All times use your browser’s **IANA timezone database**, so daylight saving transitions (DST) adjust automatically for the date you choose.",
+    "guidePrivacy": "Share links encode only timezones, date, time, duration, and clock format in the URL fragment — your **meeting title is never included** in links or analytics.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreTools": "Explore more apps by TaiOne ↗ (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "shareFooterNote": "Proposed with World Meet",
+    "citiesCount": "{count} cities"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "跨時區會議規劃",
+    "betaBadge": "Beta",
+    "langSwitchLabel": "切換語言",
+    "langShort": "EN",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "done": "完成",
+    "dateLabel": "會議日期",
+    "prevDay": "前一天",
+    "nextDay": "後一天",
+    "today": "今天",
+    "durationLabel": "時長",
+    "minUnit": "分鐘",
+    "hrUnit": "小時",
+    "addCity": "新增城市",
+    "cityDialogTitle": "新增城市",
+    "citySearchPlaceholder": "搜尋城市、國家或代碼（如 東京、TYO、倫敦）…",
+    "cityPopular": "熱門城市",
+    "cityAdded": "已加入",
+    "cityAddedToast": "已加入 {city}",
+    "cityRemovedToast": "已移除 {city}",
+    "cityAlreadyHome": "已設為基準城市",
+    "cityNoResults": "找不到符合的城市。",
+    "cityHomeHint": "設為基準時區",
+    "cityHomeActive": "基準時區",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "removeCity": "移除城市",
+    "undo": "復原",
+    "sliderLabel": "{city} 的會議開始時間",
+    "overlapHeading": "建議時段",
+    "overlapAllWorking": "黃金重疊 · 全員皆在工作時段（共 {count} 段）",
+    "overlapCompromise": "最佳折衷 · 無單一時段同時落於全員核心工時",
+    "overlapSingle": "單一城市 · 已標示核心工作時段",
+    "legendWorking": "工作",
+    "legendFlex": "彈性",
+    "legendNight": "休息",
+    "legendSelected": "目前選擇",
+    "statusWorking": "工作時段",
+    "statusFlex": "彈性時段",
+    "statusNight": "休息時段",
+    "dayNext": "+1 日",
+    "dayPrev": "-1 日",
+    "dstTag": "夏令",
+    "inviteHeading": "多時區會議邀請",
+    "meetingTitlePlaceholder": "選填會議名稱（例如：產品週會）",
+    "copyInvite": "複製邀請文字",
+    "copyShare": "分享連結",
+    "exportIcs": "匯出 .ics",
+    "copiedInvite": "已複製多時區邀請文字",
+    "copiedShare": "已複製摘要與分享連結",
+    "copyFailed": "無法自動複製，請直接選取下方文字複製。",
+    "icsExported": "已下載行事曆檔 (.ics)",
+    "defaultMeetingTitle": "跨時區會議",
+    "prefsHeading": "偏好設定與備份",
+    "workHoursLabel": "核心工作時段（當地時間）",
+    "workStartLabel": "開始",
+    "workEndLabel": "結束",
+    "backupHelp": "城市清單、基準時區、時長、時制與工作時段皆只保存於本機瀏覽器，可隨時匯出 JSON 備份。",
+    "exportJson": "匯出 JSON 備份",
+    "importJson": "匯入 JSON 備份",
+    "resetDefaults": "重設為預設範例",
+    "backupExported": "已匯出 JSON 備份",
+    "backupImported": "已還原 JSON 備份",
+    "backupInvalid": "無法讀取備份檔，請選擇有效的 World Meet JSON 備份。",
+    "resetDone": "已重設為預設城市範例",
+    "errorBannerText": "頁面發生未預期的錯誤，你的瀏覽器資料未受影響。",
+    "errorResetBtn": "重設並重新載入",
+    "guideIntro": "零廣告、**不限城市數量**並排比較時差。拖動時間滑桿、點擊任一城市時間條，或直接點選上方黃金時段，所有時區同步更新。",
+    "guideOverlap": "**黃金重疊**會標示全員皆在核心工時內的時段；若城市跨度過大無完全重疊，系統會自動排序並推薦**最佳折衷**時段。",
+    "guideDst": "所有時間皆採用瀏覽器內建 **IANA 時區資料庫**，會依你選擇的日期自動計算**夏令時間（DST）**切換。",
+    "guidePrivacy": "分享連結僅在網址片段（`#`）記錄時區、日期、時間、時長與時制，**絕不包含會議名稱**，也不會將私人內容送出至統計。",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "moreTools": "查看 TaiOne 的其他應用程式 ↗（另開分頁）",
+    "feedback": "回報問題／建議／敲碗",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareFooterNote": "使用跨時區會議規劃（World Meet）產生",
+    "citiesCount": "共 {count} 個城市"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'en';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'en';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Curated global cities mapped to exact IANA time zones (100% offline, DST-aware via Intl).
+const WORLD_CITIES = [
+  // East Asia
+  { id: 'Asia/Taipei', en: 'Taipei', zh: '台北', countryEn: 'Taiwan', countryZh: '台灣', code: 'TPE', aliases: 'taiwan formosa 臺灣 台灣 臺北 高雄 台中' },
+  { id: 'Asia/Tokyo', en: 'Tokyo', zh: '東京', countryEn: 'Japan', countryZh: '日本', code: 'TYO', aliases: 'japan osaka kyoto 日本 大阪 京都' },
+  { id: 'Asia/Seoul', en: 'Seoul', zh: '首爾', countryEn: 'South Korea', countryZh: '南韓', code: 'SEL', aliases: 'korea busan 韓國 釜山' },
+  { id: 'Asia/Hong_Kong', en: 'Hong Kong', zh: '香港', countryEn: 'Hong Kong', countryZh: '香港', code: 'HKG', aliases: 'hk kowloon' },
+  { id: 'Asia/Macau', en: 'Macau', zh: '澳門', countryEn: 'Macau', countryZh: '澳門', code: 'MFM', aliases: 'macao' },
+  { id: 'Asia/Shanghai', en: 'Shanghai', zh: '上海', countryEn: 'China', countryZh: '中國', code: 'SHA', aliases: 'beijing shenzhen china 北京 深圳 廣州 杭州' },
+  { id: 'Asia/Ulaanbaatar', en: 'Ulaanbaatar', zh: '烏蘭巴托', countryEn: 'Mongolia', countryZh: '蒙古', code: 'ULN', aliases: 'mongolia' },
+
+  // Southeast & South Asia
+  { id: 'Asia/Singapore', en: 'Singapore', zh: '新加坡', countryEn: 'Singapore', countryZh: '新加坡', code: 'SIN', aliases: 'sgp sg' },
+  { id: 'Asia/Kuala_Lumpur', en: 'Kuala Lumpur', zh: '吉隆坡', countryEn: 'Malaysia', countryZh: '馬來西亞', code: 'KUL', aliases: 'malaysia penang 馬來西亞 檳城' },
+  { id: 'Asia/Bangkok', en: 'Bangkok', zh: '曼谷', countryEn: 'Thailand', countryZh: '泰國', code: 'BKK', aliases: 'thailand chiang mai 泰國 清邁' },
+  { id: 'Asia/Ho_Chi_Minh', en: 'Ho Chi Minh City', zh: '胡志明市', countryEn: 'Vietnam', countryZh: '越南', code: 'SGN', aliases: 'vietnam hanoi saigon 越南 河內 西貢' },
+  { id: 'Asia/Manila', en: 'Manila', zh: '馬尼拉', countryEn: 'Philippines', countryZh: '菲律賓', code: 'MNL', aliases: 'philippines cebu 菲律賓 宿霧' },
+  { id: 'Asia/Jakarta', en: 'Jakarta', zh: '雅加達', countryEn: 'Indonesia', countryZh: '印尼', code: 'JKT', aliases: 'indonesia 印尼' },
+  { id: 'Asia/Makassar', en: 'Bali', zh: '峇里島', countryEn: 'Indonesia', countryZh: '印尼', code: 'DPS', aliases: 'denpasar indonesia' },
+  { id: 'Asia/Yangon', en: 'Yangon', zh: '仰光', countryEn: 'Myanmar', countryZh: '緬甸', code: 'RGN', aliases: 'myanmar burma' },
+  { id: 'Asia/Dhaka', en: 'Dhaka', zh: '達卡', countryEn: 'Bangladesh', countryZh: '孟加拉', code: 'DAC', aliases: 'bangladesh' },
+  { id: 'Asia/Kathmandu', en: 'Kathmandu', zh: '加德滿都', countryEn: 'Nepal', countryZh: '尼泊爾', code: 'KTM', aliases: 'nepal' },
+  { id: 'Asia/Kolkata', en: 'Bengaluru / Mumbai', zh: '印度（班加羅爾）', countryEn: 'India', countryZh: '印度', code: 'IST', aliases: 'india delhi bangalore mumbai kolkata chennai 印度 德里 孟買 班加羅爾' },
+  { id: 'Asia/Colombo', en: 'Colombo', zh: '可倫坡', countryEn: 'Sri Lanka', countryZh: '斯里蘭卡', code: 'CMB', aliases: 'sri lanka' },
+  { id: 'Asia/Karachi', en: 'Karachi', zh: '喀拉蚩', countryEn: 'Pakistan', countryZh: '巴基斯坦', code: 'KHI', aliases: 'pakistan lahore islamabad' },
+  { id: 'Asia/Tashkent', en: 'Tashkent', zh: '塔什干', countryEn: 'Uzbekistan', countryZh: '烏茲別克', code: 'TAS', aliases: 'uzbekistan' },
+  { id: 'Asia/Almaty', en: 'Almaty', zh: '阿拉木圖', countryEn: 'Kazakhstan', countryZh: '哈薩克', code: 'ALA', aliases: 'kazakhstan' },
+
+  // Middle East
+  { id: 'Asia/Dubai', en: 'Dubai', zh: '杜拜', countryEn: 'UAE', countryZh: '阿聯酋', code: 'DXB', aliases: 'uae abu dhabi 阿布達比 阿聯酋' },
+  { id: 'Asia/Riyadh', en: 'Riyadh', zh: '利雅德', countryEn: 'Saudi Arabia', countryZh: '沙烏地阿拉伯', code: 'RUH', aliases: 'saudi' },
+  { id: 'Asia/Qatar', en: 'Doha', zh: '杜哈', countryEn: 'Qatar', countryZh: '卡達', code: 'DOH', aliases: 'qatar' },
+  { id: 'Asia/Tehran', en: 'Tehran', zh: '德黑蘭', countryEn: 'Iran', countryZh: '伊朗', code: 'IKA', aliases: 'iran' },
+  { id: 'Asia/Jerusalem', en: 'Tel Aviv / Jerusalem', zh: '特拉維夫', countryEn: 'Israel', countryZh: '以色列', code: 'TLV', aliases: 'israel jerusalem 以色列 耶路撒冷' },
+  { id: 'Asia/Amman', en: 'Amman', zh: '安曼', countryEn: 'Jordan', countryZh: '約旦', code: 'AMM', aliases: 'jordan' },
+
+  // Oceania
+  { id: 'Australia/Sydney', en: 'Sydney', zh: '雪梨', countryEn: 'Australia', countryZh: '澳洲', code: 'SYD', aliases: 'australia nsw 澳洲 悉尼' },
+  { id: 'Australia/Melbourne', en: 'Melbourne', zh: '墨爾本', countryEn: 'Australia', countryZh: '澳洲', code: 'MEL', aliases: 'australia vic 澳洲' },
+  { id: 'Australia/Brisbane', en: 'Brisbane', zh: '布里斯本', countryEn: 'Australia', countryZh: '澳洲', code: 'BNE', aliases: 'australia qld gold coast 澳洲' },
+  { id: 'Australia/Adelaide', en: 'Adelaide', zh: '阿德萊德', countryEn: 'Australia', countryZh: '澳洲', code: 'ADL', aliases: 'australia sa' },
+  { id: 'Australia/Perth', en: 'Perth', zh: '伯斯', countryEn: 'Australia', countryZh: '澳洲', code: 'PER', aliases: 'australia wa 澳洲' },
+  { id: 'Pacific/Auckland', en: 'Auckland', zh: '奧克蘭', countryEn: 'New Zealand', countryZh: '紐西蘭', code: 'AKL', aliases: 'new zealand wellington 紐西蘭' },
+  { id: 'Pacific/Fiji', en: 'Suva', zh: '蘇瓦', countryEn: 'Fiji', countryZh: '斐濟', code: 'SUV', aliases: 'fiji' },
+  { id: 'Pacific/Guam', en: 'Guam', zh: '關島', countryEn: 'Guam', countryZh: '關島', code: 'GUM', aliases: 'guam' },
+  { id: 'Pacific/Honolulu', en: 'Honolulu', zh: '檀香山', countryEn: 'USA (Hawaii)', countryZh: '美國（夏威夷）', code: 'HNL', aliases: 'hawaii 夏威夷' },
+
+  // Europe
+  { id: 'Europe/London', en: 'London', zh: '倫敦', countryEn: 'United Kingdom', countryZh: '英國', code: 'LDN', aliases: 'uk britain gmt bst manchester edinburgh 英國 英格蘭' },
+  { id: 'Europe/Dublin', en: 'Dublin', zh: '都柏林', countryEn: 'Ireland', countryZh: '愛爾蘭', code: 'DUB', aliases: 'ireland 愛爾蘭' },
+  { id: 'Europe/Lisbon', en: 'Lisbon', zh: '里斯本', countryEn: 'Portugal', countryZh: '葡萄牙', code: 'LIS', aliases: 'portugal porto 葡萄牙' },
+  { id: 'Atlantic/Reykjavik', en: 'Reykjavik', zh: '雷克雅維克', countryEn: 'Iceland', countryZh: '冰島', code: 'KEF', aliases: 'iceland 冰島' },
+  { id: 'Europe/Paris', en: 'Paris', zh: '巴黎', countryEn: 'France', countryZh: '法國', code: 'PAR', aliases: 'france lyon cet cest 法國' },
+  { id: 'Europe/Berlin', en: 'Berlin', zh: '柏林', countryEn: 'Germany', countryZh: '德國', code: 'BER', aliases: 'germany munich frankfurt hamburg 德國 慕尼黑 法蘭克福' },
+  { id: 'Europe/Amsterdam', en: 'Amsterdam', zh: '阿姆斯特丹', countryEn: 'Netherlands', countryZh: '荷蘭', code: 'AMS', aliases: 'netherlands holland rotterdam 荷蘭' },
+  { id: 'Europe/Brussels', en: 'Brussels', zh: '布魯塞爾', countryEn: 'Belgium', countryZh: '比利時', code: 'BRU', aliases: 'belgium 比利時' },
+  { id: 'Europe/Zurich', en: 'Zurich', zh: '蘇黎世', countryEn: 'Switzerland', countryZh: '瑞士', code: 'ZRH', aliases: 'switzerland geneva 瑞士 日內瓦' },
+  { id: 'Europe/Vienna', en: 'Vienna', zh: '維也納', countryEn: 'Austria', countryZh: '奧地利', code: 'VIE', aliases: 'austria 奧地利' },
+  { id: 'Europe/Madrid', en: 'Madrid', zh: '馬德里', countryEn: 'Spain', countryZh: '西班牙', code: 'MAD', aliases: 'spain barcelona 西班牙 巴塞隆納' },
+  { id: 'Europe/Rome', en: 'Rome', zh: '羅馬', countryEn: 'Italy', countryZh: '義大利', code: 'ROM', aliases: 'italy milan 義大利 米蘭' },
+  { id: 'Europe/Prague', en: 'Prague', zh: '布拉格', countryEn: 'Czechia', countryZh: '捷克', code: 'PRG', aliases: 'czech 捷克' },
+  { id: 'Europe/Warsaw', en: 'Warsaw', zh: '華沙', countryEn: 'Poland', countryZh: '波蘭', code: 'WAW', aliases: 'poland krakow 波蘭' },
+  { id: 'Europe/Budapest', en: 'Budapest', zh: '布達佩斯', countryEn: 'Hungary', countryZh: '匈牙利', code: 'BUD', aliases: 'hungary 匈牙利' },
+  { id: 'Europe/Stockholm', en: 'Stockholm', zh: '斯德哥爾摩', countryEn: 'Sweden', countryZh: '瑞典', code: 'STO', aliases: 'sweden 瑞典' },
+  { id: 'Europe/Oslo', en: 'Oslo', zh: '奧斯陸', countryEn: 'Norway', countryZh: '挪威', code: 'OSL', aliases: 'norway 挪威' },
+  { id: 'Europe/Copenhagen', en: 'Copenhagen', zh: '哥本哈根', countryEn: 'Denmark', countryZh: '丹麥', code: 'CPH', aliases: 'denmark 丹麥' },
+  { id: 'Europe/Helsinki', en: 'Helsinki', zh: '赫爾辛基', countryEn: 'Finland', countryZh: '芬蘭', code: 'HEL', aliases: 'finland 芬蘭' },
+  { id: 'Europe/Tallinn', en: 'Tallinn', zh: '塔林', countryEn: 'Estonia', countryZh: '愛沙尼亞', code: 'TLL', aliases: 'estonia' },
+  { id: 'Europe/Athens', en: 'Athens', zh: '雅典', countryEn: 'Greece', countryZh: '希臘', code: 'ATH', aliases: 'greece 希臘' },
+  { id: 'Europe/Bucharest', en: 'Bucharest', zh: '布加勒斯特', countryEn: 'Romania', countryZh: '羅馬尼亞', code: 'OTP', aliases: 'romania' },
+  { id: 'Europe/Kyiv', en: 'Kyiv', zh: '基輔', countryEn: 'Ukraine', countryZh: '烏克蘭', code: 'IEV', aliases: 'ukraine kiev 烏克蘭' },
+  { id: 'Europe/Istanbul', en: 'Istanbul', zh: '伊斯坦堡', countryEn: 'Turkey', countryZh: '土耳其', code: 'IST', aliases: 'turkey ankara 土耳其' },
+  { id: 'Europe/Moscow', en: 'Moscow', zh: '莫斯科', countryEn: 'Russia', countryZh: '俄羅斯', code: 'MOW', aliases: 'russia saint petersburg 俄羅斯' },
+
+  // Africa
+  { id: 'Africa/Cairo', en: 'Cairo', zh: '開羅', countryEn: 'Egypt', countryZh: '埃及', code: 'CAI', aliases: 'egypt 埃及' },
+  { id: 'Africa/Johannesburg', en: 'Johannesburg', zh: '約翰尼斯堡', countryEn: 'South Africa', countryZh: '南非', code: 'JNB', aliases: 'south africa cape town 南非 開普敦' },
+  { id: 'Africa/Nairobi', en: 'Nairobi', zh: '奈洛比', countryEn: 'Kenya', countryZh: '肯亞', code: 'NBO', aliases: 'kenya' },
+  { id: 'Africa/Lagos', en: 'Lagos', zh: '拉哥斯', countryEn: 'Nigeria', countryZh: '奈及利亞', code: 'LOS', aliases: 'nigeria' },
+  { id: 'Africa/Casablanca', en: 'Casablanca', zh: '卡薩布蘭卡', countryEn: 'Morocco', countryZh: '摩洛哥', code: 'CMN', aliases: 'morocco' },
+  { id: 'Africa/Accra', en: 'Accra', zh: '阿克拉', countryEn: 'Ghana', countryZh: '迦納', code: 'ACC', aliases: 'ghana' },
+
+  // North America
+  { id: 'America/New_York', en: 'New York', zh: '紐約', countryEn: 'USA', countryZh: '美國', code: 'NYC', aliases: 'usa us est edt boston miami washington atlanta philadelphia 美國 東岸 波士頓 邁阿密 華盛頓' },
+  { id: 'America/Toronto', en: 'Toronto', zh: '多倫多', countryEn: 'Canada', countryZh: '加拿大', code: 'YYZ', aliases: 'canada ontario ottawa 加拿大 渥太華' },
+  { id: 'America/Montreal', en: 'Montreal', zh: '蒙特婁', countryEn: 'Canada', countryZh: '加拿大', code: 'YUL', aliases: 'canada quebec 加拿大' },
+  { id: 'America/Detroit', en: 'Detroit', zh: '底特律', countryEn: 'USA', countryZh: '美國', code: 'DTW', aliases: 'usa michigan' },
+  { id: 'America/Chicago', en: 'Chicago', zh: '芝加哥', countryEn: 'USA', countryZh: '美國', code: 'CHI', aliases: 'usa cst cdt dallas houston austin minneapolis 美國 中部 德州 達拉斯 奧斯汀' },
+  { id: 'America/Winnipeg', en: 'Winnipeg', zh: '溫尼伯', countryEn: 'Canada', countryZh: '加拿大', code: 'YWG', aliases: 'canada' },
+  { id: 'America/Mexico_City', en: 'Mexico City', zh: '墨西哥城', countryEn: 'Mexico', countryZh: '墨西哥', code: 'MEX', aliases: 'mexico cdmx 墨西哥' },
+  { id: 'America/Denver', en: 'Denver', zh: '丹佛', countryEn: 'USA', countryZh: '美國', code: 'DEN', aliases: 'usa mst mdt salt lake city boulder 美國 山區' },
+  { id: 'America/Phoenix', en: 'Phoenix', zh: '鳳凰城', countryEn: 'USA (Arizona)', countryZh: '美國（亞利桑那）', code: 'PHX', aliases: 'usa arizona no dst 美國 亞利桑那' },
+  { id: 'America/Edmonton', en: 'Calgary', zh: '卡加利', countryEn: 'Canada', countryZh: '加拿大', code: 'YYC', aliases: 'canada alberta edmonton' },
+  { id: 'America/Los_Angeles', en: 'San Francisco / LA', zh: '舊金山／洛杉磯', countryEn: 'USA', countryZh: '美國', code: 'SFO', aliases: 'usa sf la san francisco los angeles seattle san diego silicon valley pst pdt 美國 西岸 矽谷 洛杉磯 西雅圖' },
+  { id: 'America/Vancouver', en: 'Vancouver', zh: '溫哥華', countryEn: 'Canada', countryZh: '加拿大', code: 'YVR', aliases: 'canada bc 加拿大' },
+  { id: 'America/Anchorage', en: 'Anchorage', zh: '安克拉治', countryEn: 'USA (Alaska)', countryZh: '美國（阿拉斯加）', code: 'ANC', aliases: 'usa alaska' },
+  { id: 'America/St_Johns', en: "St. John's", zh: '聖約翰斯', countryEn: 'Canada (NL)', countryZh: '加拿大（紐芬蘭）', code: 'YYT', aliases: 'canada newfoundland' },
+  { id: 'America/Halifax', en: 'Halifax', zh: '哈利法克斯', countryEn: 'Canada', countryZh: '加拿大', code: 'YHZ', aliases: 'canada nova scotia' },
+
+  // Latin America
+  { id: 'America/Sao_Paulo', en: 'São Paulo', zh: '聖保羅', countryEn: 'Brazil', countryZh: '巴西', code: 'GRU', aliases: 'brazil rio brasilia 巴西 里約' },
+  { id: 'America/Argentina/Buenos_Aires', en: 'Buenos Aires', zh: '布宜諾斯艾利斯', countryEn: 'Argentina', countryZh: '阿根廷', code: 'EZE', aliases: 'argentina 阿根廷' },
+  { id: 'America/Santiago', en: 'Santiago', zh: '聖地牙哥', countryEn: 'Chile', countryZh: '智利', code: 'SCL', aliases: 'chile 智利' },
+  { id: 'America/Bogota', en: 'Bogotá', zh: '波哥大', countryEn: 'Colombia', countryZh: '哥倫比亞', code: 'BOG', aliases: 'colombia medellin 哥倫比亞' },
+  { id: 'America/Lima', en: 'Lima', zh: '利馬', countryEn: 'Peru', countryZh: '秘魯', code: 'LIM', aliases: 'peru 秘魯' },
+  { id: 'America/Panama', en: 'Panama City', zh: '巴拿馬市', countryEn: 'Panama', countryZh: '巴拿馬', code: 'PTY', aliases: 'panama' },
+  { id: 'America/Montevideo', en: 'Montevideo', zh: '蒙特維多', countryEn: 'Uruguay', countryZh: '烏拉圭', code: 'MVD', aliases: 'uruguay' },
+  { id: 'America/Costa_Rica', en: 'San José', zh: '聖荷西', countryEn: 'Costa Rica', countryZh: '哥斯大黎加', code: 'SJO', aliases: 'costa rica' },
+
+  // Reference
+  { id: 'UTC', en: 'UTC', zh: 'UTC 世界協調時間', countryEn: 'Universal Time', countryZh: '協調世界時', code: 'UTC', aliases: 'gmt zulu universal coordinated' }
+];
+
+const POPULAR_CITY_IDS = [
+  'Asia/Taipei', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Singapore',
+  'Asia/Hong_Kong', 'Asia/Kolkata', 'Asia/Dubai', 'Europe/London',
+  'Europe/Berlin', 'Europe/Paris', 'America/New_York', 'America/Los_Angeles',
+  'Australia/Sydney', 'UTC'
+];
+
+const CITY_MAP = new Map(WORLD_CITIES.map(c => [c.id, c]));
+
+function isValidTimeZone(tz) {
+  if (typeof tz !== 'string' || !tz.trim()) return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getAllSearchableCities() {
+  const seen = new Set(WORLD_CITIES.map(c => c.id));
+  const extra = [];
+  if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
+    try {
+      for (const tz of Intl.supportedValuesOf('timeZone')) {
+        if (seen.has(tz)) continue;
+        seen.add(tz);
+        const parts = tz.split('/');
+        const cityPart = (parts[parts.length - 1] || tz).replaceAll('_', ' ');
+        const regionPart = parts.length > 1 ? parts.slice(0, -1).join(' / ').replaceAll('_', ' ') : 'Time Zone';
+        extra.push({
+          id: tz,
+          en: cityPart,
+          zh: cityPart,
+          countryEn: regionPart,
+          countryZh: regionPart,
+          code: '',
+          aliases: tz.toLowerCase().replaceAll('_', ' ')
+        });
+      }
+    } catch { /* older browsers */ }
+  }
+  return WORLD_CITIES.concat(extra);
+}
+
+function getCityInfo(tz) {
+  if (CITY_MAP.has(tz)) return CITY_MAP.get(tz);
+  const parts = String(tz || 'UTC').split('/');
+  const cityPart = (parts[parts.length - 1] || tz).replaceAll('_', ' ');
+  const regionPart = parts.length > 1 ? parts.slice(0, -1).join(' / ').replaceAll('_', ' ') : 'Time Zone';
+  return { id: tz, en: cityPart, zh: cityPart, countryEn: regionPart, countryZh: regionPart, code: '', aliases: '' };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { WORLD_CITIES, POPULAR_CITY_IDS, getAllSearchableCities, getCityInfo, isValidTimeZone };
+}
+</script>
+<script>
+'use strict';
+
+// Global escape hatch for unexpected runtime errors (never leaves a dead blank screen).
+(() => {
+  function showErrorBanner() {
+    const banner = document.getElementById('errorBanner');
+    if (banner) banner.hidden = false;
+  }
+  window.addEventListener('error', showErrorBanner);
+  window.addEventListener('unhandledrejection', showErrorBanner);
+})();
+
+const STORAGE_KEY = 'world-meet:state:v1';
+const LANG_KEY = 'language';
+const SCHEMA_VERSION = 1;
+const ALLOWED_DURATIONS = [15, 30, 45, 60, 90, 120];
+const DEFAULT_CITY_SEED = [
+  'Asia/Taipei',
+  'Asia/Tokyo',
+  'Europe/London',
+  'America/New_York',
+  'America/Los_Angeles'
+];
+
+// Cached Intl.DateTimeFormat instances for zero-jank scrubbing.
+const formatterCache = new Map();
+function getFormatter(key, options, locale = 'en-US') {
+  const fullKey = `${locale}|${key}`;
+  if (!formatterCache.has(fullKey)) {
+    formatterCache.set(fullKey, new Intl.DateTimeFormat(locale, options));
+  }
+  return formatterCache.get(fullKey);
+}
+
+// --- Safe storage helpers ---
+function readStorage(key) {
+  try {
+    return localStorage.getItem('archive:world-meet:v001:' + key);
+  } catch {
+    return null;
+  }
+}
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem('archive:world-meet:v001:' + key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function removeStorage(key) {
+  try {
+    localStorage.removeItem('archive:world-meet:v001:' + key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// --- Timezone math helpers (DST-accurate via IANA Intl) ---
+function todayDateString(tz) {
+  try {
+    const parts = getFormatter(`date:${tz}`, {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date());
+    const map = {};
+    for (const p of parts) map[p.type] = p.value;
+    return `${map.year}-${map.month}-${map.day}`;
+  } catch {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+}
+
+function parseDateString(str) {
+  if (typeof str !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+  const [y, m, d] = str.split('-').map(Number);
+  const check = new Date(Date.UTC(y, m - 1, d));
+  if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return null;
+  return { y, m, d };
+}
+
+function shiftDateString(dateStr, deltaDays) {
+  const parsed = parseDateString(dateStr);
+  if (!parsed) return dateStr;
+  const dt = new Date(Date.UTC(parsed.y, parsed.m - 1, parsed.d + deltaDays));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+}
+
+function zonedParts(utcMs, timeZone) {
+  const fmt = getFormatter(`parts:${timeZone}`, {
+    timeZone,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hourCycle: 'h23'
+  });
+  const map = {};
+  for (const p of fmt.formatToParts(new Date(utcMs))) {
+    map[p.type] = p.value;
+  }
+  const hour = Number(map.hour) === 24 ? 0 : Number(map.hour);
+  return {
+    year: Number(map.year),
+    month: Number(map.month),
+    day: Number(map.day),
+    hour,
+    minute: Number(map.minute),
+    second: Number(map.second)
+  };
+}
+
+function getOffsetMinutes(utcMs, timeZone) {
+  const p = zonedParts(utcMs, timeZone);
+  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  const roundedUtc = Math.floor(utcMs / 1000) * 1000;
+  return Math.round((asUtc - roundedUtc) / 60000);
+}
+
+function zonedToUtcMs(dateStr, totalMinutes, timeZone) {
+  const parsed = parseDateString(dateStr);
+  if (!parsed) return Date.now();
+  const h = Math.floor(totalMinutes / 60);
+  const m = Math.round(totalMinutes % 60);
+  const guess = Date.UTC(parsed.y, parsed.m - 1, parsed.d, h, m, 0, 0);
+  const off1 = getOffsetMinutes(guess, timeZone);
+  const utc1 = guess - off1 * 60000;
+  const off2 = getOffsetMinutes(utc1, timeZone);
+  return guess - off2 * 60000;
+}
+
+function isDstActive(utcMs, timeZone) {
+  const year = new Date(utcMs).getUTCFullYear();
+  const jan = getOffsetMinutes(Date.UTC(year, 0, 15, 12, 0), timeZone);
+  const jul = getOffsetMinutes(Date.UTC(year, 6, 15, 12, 0), timeZone);
+  if (jan === jul) return false;
+  const cur = getOffsetMinutes(utcMs, timeZone);
+  return cur === Math.max(jan, jul);
+}
+
+function formatUtcOffset(offsetMin) {
+  const sign = offsetMin >= 0 ? '+' : '-';
+  const abs = Math.abs(offsetMin);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return m === 0 ? `UTC${sign}${h}` : `UTC${sign}${h}:${String(m).padStart(2, '0')}`;
+}
+
+function formatShortTime(hour, minute, clock24) {
+  if (clock24) {
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  }
+  const suffix = hour < 12 ? 'AM' : 'PM';
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h12}:${String(minute).padStart(2, '0')} ${suffix}`;
+}
+
+function formatAxisHour(hour, clock24) {
+  if (clock24) return String(hour).padStart(2, '0');
+  if (hour === 0) return '12a';
+  if (hour === 12) return '12p';
+  return hour < 12 ? `${hour}a` : `${hour - 12}p`;
+}
+
+function formatShortDate(utcMs, timeZone, lang) {
+  if (lang === 'zh-TW') {
+    const p = zonedParts(utcMs, timeZone);
+    const wd = getFormatter(`wd:${timeZone}`, { timeZone, weekday: 'short' }, 'zh-TW').format(new Date(utcMs));
+    return `${p.month}/${p.day}（${wd}）`;
+  }
+  return getFormatter(`shortdate:${timeZone}`, {
+    timeZone, weekday: 'short', month: 'short', day: 'numeric'
+  }, 'en-US').format(new Date(utcMs));
+}
+
+function calendarDayDiff(dateStrA, utcMsB, tzB) {
+  const a = parseDateString(dateStrA);
+  const b = zonedParts(utcMsB, tzB);
+  if (!a) return 0;
+  const dayA = Date.UTC(a.y, a.m - 1, a.d);
+  const dayB = Date.UTC(b.year, b.month - 1, b.day);
+  return Math.round((dayB - dayA) / 86400000);
+}
+
+function classifyLocalTime(localMin, workStart, workEnd) {
+  const hr = localMin / 60;
+  if (hr >= workStart && hr < workEnd) return 'work';
+  // Flexible shoulder: 2h before workStart down to 6am, 4h after workEnd up to 22:00.
+  const flexStart = Math.max(6, Math.min(7, workStart - 2));
+  const flexEnd = Math.min(23, Math.max(22, workEnd + 4));
+  if (hr >= flexStart && hr < flexEnd) return 'flex';
+  return 'night';
+}
+
+function slotScore(kind) {
+  if (kind === 'work') return 3;
+  if (kind === 'flex') return 1;
+  return 0;
+}
+
+// --- Language helpers ---
+let currentLang = 'en';
+let manualLang = null;
+
+function resolveInitialLanguage() {
+  const params = new URLSearchParams(location.search);
+  const q = params.get('lang');
+  if (q && matchLanguage(q)) return matchLanguage(q);
+  const saved = readStorage(LANG_KEY);
+  if (saved && Object.hasOwn(messages, saved)) {
+    manualLang = saved;
+    return saved;
+  }
+  return detectLanguage(navigator.languages, navigator.language);
+}
+
+function t(key, vars) {
+  const dict = messages[currentLang] || messages.en;
+  let str = dict[key] ?? messages.en[key] ?? key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replaceAll(`{${k}}`, String(v));
+    }
+  }
+  return str;
+}
+
+function cityName(tz) {
+  const info = getCityInfo(tz);
+  return currentLang === 'zh-TW' ? info.zh : info.en;
+}
+
+function cityCountry(tz) {
+  const info = getCityInfo(tz);
+  return currentLang === 'zh-TW' ? info.countryZh : info.countryEn;
+}
+
+// Safely render **bold** spans without innerHTML injection.
+function renderRichText(el, raw) {
+  if (!el) return;
+  el.replaceChildren();
+  const clean = String(raw || '').replaceAll('`', '');
+  const parts = clean.split(/(\*\*[^*]+\*\*)/g);
+  for (const part of parts) {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      const strong = document.createElement('strong');
+      strong.textContent = part.slice(2, -2);
+      el.append(strong);
+    } else if (part) {
+      el.append(document.createTextNode(part));
+    }
+  }
+}
+
+// --- Default & state management ---
+function detectBrowserZone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return isValidTimeZone(tz) ? tz : 'Asia/Taipei';
+  } catch {
+    return 'Asia/Taipei';
+  }
+}
+
+function buildDefaultState() {
+  const localTz = detectBrowserZone();
+  const cities = [localTz];
+  for (const tz of DEFAULT_CITY_SEED) {
+    if (!cities.includes(tz) && isValidTimeZone(tz)) cities.push(tz);
+  }
+  const homeTz = cities[0];
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    cities,
+    homeTz,
+    date: todayDateString(homeTz),
+    startMin: 21 * 60, // Adjusted to best slot on fresh load below
+    duration: 60,
+    clock24: true,
+    workStart: 9,
+    workEnd: 18
+  };
+}
+
+function sanitizeState(raw) {
+  const fallback = buildDefaultState();
+  if (!raw || typeof raw !== 'object') return fallback;
+
+  const seen = new Set();
+  const cities = [];
+  if (Array.isArray(raw.cities)) {
+    for (const tz of raw.cities) {
+      if (typeof tz === 'string' && isValidTimeZone(tz) && !seen.has(tz)) {
+        seen.add(tz);
+        cities.push(tz);
+      }
+    }
+  }
+  if (!cities.length) return fallback;
+
+  const homeTz = typeof raw.homeTz === 'string' && cities.includes(raw.homeTz) ? raw.homeTz : cities[0];
+  const date = parseDateString(raw.date) ? raw.date : todayDateString(homeTz);
+  const startMinRaw = Number(raw.startMin);
+  const startMin = Number.isFinite(startMinRaw)
+    ? Math.max(0, Math.min(47 * 30, Math.round(startMinRaw / 30) * 30))
+    : fallback.startMin;
+  const duration = ALLOWED_DURATIONS.includes(Number(raw.duration)) ? Number(raw.duration) : 60;
+  const clock24 = typeof raw.clock24 === 'boolean' ? raw.clock24 : true;
+  let workStart = Number.isInteger(Number(raw.workStart)) ? Math.max(0, Math.min(22, Number(raw.workStart))) : 9;
+  let workEnd = Number.isInteger(Number(raw.workEnd)) ? Math.max(1, Math.min(24, Number(raw.workEnd))) : 18;
+  if (workEnd <= workStart) { workStart = 9; workEnd = 18; }
+
+  return { schemaVersion: SCHEMA_VERSION, cities, homeTz, date, startMin, duration, clock24, workStart, workEnd };
+}
+
+function parseHashState() {
+  const hash = location.hash.replace(/^#/, '');
+  if (!hash) return null;
+  const params = new URLSearchParams(hash);
+  if (!params.has('tz')) return null;
+  const tzList = params.get('tz').split(',').map(s => s.trim()).filter(isValidTimeZone);
+  if (!tzList.length) return null;
+  const home = params.get('home');
+  return sanitizeState({
+    cities: tzList,
+    homeTz: tzList.includes(home) ? home : tzList[0],
+    date: params.get('d') || todayDateString(tzList.includes(home) ? home : tzList[0]),
+    startMin: params.has('s') ? Number(params.get('s')) : 10 * 60,
+    duration: params.has('dur') ? Number(params.get('dur')) : 60,
+    clock24: params.get('f') === '12' ? false : true,
+    workStart: params.has('ws') ? Number(params.get('ws')) : 9,
+    workEnd: params.has('we') ? Number(params.get('we')) : 18
+  });
+}
+
+function loadInitialState() {
+  const shared = parseHashState();
+  if (shared) return { state: shared, fromShare: true };
+  const rawStr = readStorage(STORAGE_KEY);
+  if (rawStr) {
+    try {
+      const parsed = JSON.parse(rawStr);
+      return { state: sanitizeState(parsed), fromShare: false };
+    } catch { /* Corrupted storage falls back cleanly */ }
+  }
+  const fresh = buildDefaultState();
+  return { state: fresh, fromShare: false };
+}
+
+let { state, fromShare } = loadInitialState();
+let meetingTitle = ''; // Intentionally ephemeral and excluded from share URLs for privacy.
+let lastSearchCatalog = null;
+
+function persistState() {
+  fromShare = false;
+  writeStorage(STORAGE_KEY, JSON.stringify(state));
+}
+
+function cloneState() {
+  return JSON.parse(JSON.stringify(state));
+}
+
+// --- Toast (Top Layer popover="manual" with fallback & optional Undo) ---
+let toastTimer = null;
+let undoAction = null;
+
+function hideToast() {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  if (toastTimer) {
+    clearTimeout(toastTimer);
+    toastTimer = null;
+  }
+  toast.classList.remove('show');
+  try {
+    if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+      toast.hidePopover();
+    }
+  } catch { /* ignore */ }
+  undoAction = null;
+}
+
+function showToast(message, options = {}) {
+  const toast = document.getElementById('toast');
+  const textEl = document.getElementById('toastText');
+  const undoBtn = document.getElementById('toastUndo');
+  if (!toast || !textEl || !undoBtn) return;
+
+  if (toastTimer) clearTimeout(toastTimer);
+  textEl.textContent = message;
+
+  if (typeof options.onUndo === 'function') {
+    undoAction = options.onUndo;
+    undoBtn.textContent = t('undo');
+    undoBtn.hidden = false;
+  } else {
+    undoAction = null;
+    undoBtn.hidden = true;
+  }
+
+  toast.classList.add('show');
+  try {
+    if (typeof toast.showPopover === 'function') {
+      if (toast.matches(':popover-open')) toast.hidePopover();
+      toast.showPopover();
+    }
+  } catch { /* fallback uses .show */ }
+
+  const ms = options.duration || (undoAction ? 4500 : 1900);
+  toastTimer = setTimeout(hideToast, ms);
+}
+
+// --- Slot scoring & Golden Overlap analysis ---
+function computeSlotAnalysis() {
+  const slots = [];
+  const totalSlots = 48; // 30-min granularity across Home city day
+  let goldenCount = 0;
+  let maxScore = -1;
+
+  for (let i = 0; i < totalSlots; i++) {
+    const startMin = i * 30;
+    const startUtc = zonedToUtcMs(state.date, startMin, state.homeTz);
+    const endUtc = startUtc + state.duration * 60000;
+    let allWork = true;
+    let nightCount = 0;
+    let score = 0;
+    let minSlotKind = 3;
+
+    for (const tz of state.cities) {
+      const sp = zonedParts(startUtc, tz);
+      // Sample midpoint too for meetings crossing working-hour boundaries.
+      const ep = zonedParts(endUtc - 1, tz);
+      const sk = classifyLocalTime(sp.hour * 60 + sp.minute, state.workStart, state.workEnd);
+      const ek = classifyLocalTime(ep.hour * 60 + ep.minute, state.workStart, state.workEnd);
+      const sScore = slotScore(sk);
+      const eScore = slotScore(ek);
+      const avg = (sScore + eScore) / 2;
+      if (sk !== 'work' || ek !== 'work') allWork = false;
+      if (sk === 'night' || ek === 'night') nightCount++;
+      score += avg;
+      minSlotKind = Math.min(minSlotKind, sScore, eScore);
+    }
+
+    // Strongly prefer slots with fewer sleeping cities (and daytime in the home city).
+    const homeHr = startMin / 60;
+    const balanceBonus = minSlotKind * 0.7 - nightCount * 1.4 + (homeHr >= 8 && homeHr <= 21 ? 0.3 : 0);
+    const rankScore = score + balanceBonus;
+    if (allWork) goldenCount++;
+    if (rankScore > maxScore) maxScore = rankScore;
+
+    slots.push({ index: i, startMin, allWork, hasNight: nightCount > 0, score, rankScore });
+  }
+
+  // Group contiguous golden/top slots into readable ranges for suggestion chips.
+  const threshold = goldenCount > 0 ? Infinity : maxScore - 0.6;
+  const bestIndexes = new Set(
+    slots
+      .filter(s => (goldenCount > 0 ? s.allWork : s.rankScore >= threshold))
+      .map(s => s.index)
+  );
+
+  // Pick top distinct suggestion starts (spaced nicely, preferring whole hours).
+  const ranked = [...slots].sort((a, b) => {
+    if (a.allWork !== b.allWork) return a.allWork ? -1 : 1;
+    if (Math.abs(b.rankScore - a.rankScore) > 0.05) return b.rankScore - a.rankScore;
+    const aWhole = a.startMin % 60 === 0 ? 1 : 0;
+    const bWhole = b.startMin % 60 === 0 ? 1 : 0;
+    if (bWhole !== aWhole) return bWhole - aWhole;
+    return a.startMin - b.startMin;
+  });
+
+  const picks = [];
+  for (const s of ranked) {
+    if (picks.length >= 4) break;
+    if (goldenCount > 0 && !s.allWork) break;
+    if (picks.some(p => Math.abs(p.startMin - s.startMin) < 60)) continue;
+    picks.push(s);
+  }
+  const bestStartMin = picks.length ? [...picks].sort((a, b) => b.rankScore - a.rankScore)[0].startMin : null;
+  picks.sort((a, b) => a.startMin - b.startMin);
+
+  // Map each of the 24 whole hours to its best status for grid rail styling.
+  const hourQuality = new Array(24).fill('normal');
+  for (let h = 0; h < 24; h++) {
+    const s0 = slots[h * 2];
+    const s1 = slots[h * 2 + 1];
+    if (goldenCount > 0) {
+      if (s0.allWork || s1.allWork) hourQuality[h] = 'golden';
+    } else if (bestIndexes.has(h * 2) || bestIndexes.has(h * 2 + 1)) {
+      hourQuality[h] = 'compromise';
+    }
+  }
+
+  return { slots, goldenCount, bestIndexes, picks, bestStartMin, hourQuality };
+}
+
+function buildSliderGradient(analysis) {
+  const stops = analysis.slots.map((s, idx) => {
+    const pct0 = ((idx / 48) * 100).toFixed(2);
+    const pct1 = (((idx + 1) / 48) * 100).toFixed(2);
+    let col = '#e6e5dc';
+    if (s.allWork) col = '#e8c469';
+    else if (analysis.bestIndexes.has(idx)) col = '#b8cfc0';
+    else if (!s.hasNight) col = '#f0e9d4';
+    return `${col} ${pct0}%, ${col} ${pct1}%`;
+  });
+  return `linear-gradient(to right, ${stops.join(', ')})`;
+}
+
+// --- Invite text, share URL, and ICS export ---
+function buildInviteText() {
+  const startUtc = zonedToUtcMs(state.date, state.startMin, state.homeTz);
+  const endUtc = startUtc + state.duration * 60000;
+  const title = meetingTitle.trim() || t('defaultMeetingTitle');
+  const durLabel = state.duration >= 60 && state.duration % 60 === 0
+    ? `${state.duration / 60} ${t('hrUnit')}`
+    : `${state.duration} ${t('minUnit')}`;
+  const homeDateLabel = formatShortDate(startUtc, state.homeTz, currentLang);
+
+  const lines = [`${title} — ${homeDateLabel} (${durLabel})`];
+  for (const tz of state.cities) {
+    const sp = zonedParts(startUtc, tz);
+    const ep = zonedParts(endUtc, tz);
+    const off = formatUtcOffset(getOffsetMinutes(startUtc, tz));
+    const t0 = formatShortTime(sp.hour, sp.minute, state.clock24);
+    const t1 = formatShortTime(ep.hour, ep.minute, state.clock24);
+    const diff = calendarDayDiff(state.date, startUtc, tz);
+    const shift = diff > 0 ? ` (${t('dayNext')})` : diff < 0 ? ` (${t('dayPrev')})` : '';
+    const dateShort = formatShortDate(startUtc, tz, currentLang);
+    lines.push(`• ${cityName(tz)} (${off}): ${t0}–${t1}${shift} · ${dateShort}`);
+  }
+  lines.push('');
+  lines.push(t('shareFooterNote'));
+  return lines.join('\n');
+}
+
+function buildShareUrl() {
+  // Never encode meetingTitle into URLs (privacy guarantee).
+  const base = location.origin === 'null' ? '' : `${location.origin}${location.pathname}`;
+  const params = new URLSearchParams();
+  params.set('tz', state.cities.join(','));
+  params.set('home', state.homeTz);
+  params.set('d', state.date);
+  params.set('s', String(state.startMin));
+  params.set('dur', String(state.duration));
+  params.set('f', state.clock24 ? '24' : '12');
+  params.set('ws', String(state.workStart));
+  params.set('we', String(state.workEnd));
+  return `${base}#${params.toString()}`;
+}
+
+function buildSharePayload() {
+  const invite = buildInviteText();
+  const url = buildShareUrl();
+  if (!url.startsWith('http')) return invite;
+  return `${invite}\n${url}`;
+}
+
+async function copyTextSafe(text, previewEl) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && location.protocol !== 'file:') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch { /* fallback below */ }
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (ok) return true;
+  } catch { /* final fallback */ }
+  if (previewEl && window.getSelection) {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(previewEl);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch { /* ignore */ }
+  }
+  return false;
+}
+
+function toIcsUtc(ms) {
+  const d = new Date(ms);
+  return (
+    d.getUTCFullYear() +
+    String(d.getUTCMonth() + 1).padStart(2, '0') +
+    String(d.getUTCDate()).padStart(2, '0') + 'T' +
+    String(d.getUTCHours()).padStart(2, '0') +
+    String(d.getUTCMinutes()).padStart(2, '0') +
+    String(d.getUTCSeconds()).padStart(2, '0') + 'Z'
+  );
+}
+
+function escapeIcsText(str) {
+  return String(str || '')
+    .replaceAll('\\', '\\\\')
+    .replaceAll(';', '\\;')
+    .replaceAll(',', '\\,')
+    .replaceAll('\n', '\\n');
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.setAttribute('download', filename);
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportIcs() {
+  const startUtc = zonedToUtcMs(state.date, state.startMin, state.homeTz);
+  const endUtc = startUtc + state.duration * 60000;
+  const title = meetingTitle.trim() || t('defaultMeetingTitle');
+  const desc = buildInviteText();
+  const uid = `world-meet-${startUtc}-${Math.random().toString(36).slice(2, 8)}@local`;
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//TaiOne//World Meet//EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${toIcsUtc(Date.now())}`,
+    `DTSTART:${toIcsUtc(startUtc)}`,
+    `DTEND:${toIcsUtc(endUtc)}`,
+    `SUMMARY:${escapeIcsText(title)}`,
+    `DESCRIPTION:${escapeIcsText(desc)}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+    ''
+  ].join('\r\n');
+  downloadBlob(ics, `world-meet-${state.date}.ics`, 'text/calendar;charset=utf-8');
+  showToast(t('icsExported'));
+}
+
+// --- SVG icon helper ---
+function makeSvgIcon(pathD, size = 16, filled = false) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', pathD);
+  svg.append(path);
+  return svg;
+}
+
+const ICON_STAR = 'M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z';
+const ICON_UP = 'M18 15l-6-6-6 6';
+const ICON_DOWN = 'M6 9l6 6 6-6';
+const ICON_CLOSE = 'M18 6L6 18M6 6l12 12';
+
+// --- Rendering ---
+function applyLanguageChrome() {
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = 'ltr';
+  document.title = t('appTitle');
+
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const key = el.dataset.text;
+    if (messages[currentLang]?.[key] !== undefined) {
+      el.textContent = t(key);
+    }
+  }
+
+  const verEl = document.getElementById('version');
+  if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE;
+
+  const langQuick = document.getElementById('langQuick');
+  if (langQuick) {
+    langQuick.textContent = t('langShort');
+    langQuick.setAttribute('aria-label', t('langSwitchLabel'));
+  }
+
+  const helpBtn = document.getElementById('help');
+  if (helpBtn) helpBtn.setAttribute('aria-label', t('help'));
+
+  const closeBtn = document.getElementById('close');
+  if (closeBtn) closeBtn.setAttribute('aria-label', t('close'));
+
+  const closeCity = document.getElementById('closeCityDialog');
+  if (closeCity) closeCity.setAttribute('aria-label', t('close'));
+
+  document.getElementById('prevDay')?.setAttribute('aria-label', t('prevDay'));
+  document.getElementById('nextDay')?.setAttribute('aria-label', t('nextDay'));
+  document.getElementById('meetingDate')?.setAttribute('aria-label', t('dateLabel'));
+  document.getElementById('durationSelect')?.setAttribute('aria-label', t('durationLabel'));
+
+  const titleInput = document.getElementById('meetingTitle');
+  if (titleInput) titleInput.placeholder = t('meetingTitlePlaceholder');
+
+  const searchInput = document.getElementById('citySearch');
+  if (searchInput) searchInput.placeholder = t('citySearchPlaceholder');
+
+  const durSelect = document.getElementById('durationSelect');
+  if (durSelect) {
+    for (const opt of durSelect.options) {
+      const m = Number(opt.value);
+      opt.textContent = m >= 60 && m % 60 === 0 ? `${m / 60} ${t('hrUnit')}` : `${m} ${t('minUnit')}`;
+    }
+  }
+
+  renderRichText(document.getElementById('guideIntro'), t('guideIntro'));
+  renderRichText(document.getElementById('guideOverlap'), t('guideOverlap'));
+  renderRichText(document.getElementById('guideDst'), t('guideDst'));
+  renderRichText(document.getElementById('guidePrivacy'), t('guidePrivacy'));
+
+  const feedback = document.getElementById('feedback');
+  if (feedback && typeof RELEASE === 'string') {
+    feedback.setAttribute('href', `https://peterkuo.github.io/webApps/feedback/?app=world-meet&v=${encodeURIComponent(RELEASE)}&lang=${encodeURIComponent(currentLang)}`);
+  }
+
+  const langSelect = document.getElementById('language');
+  if (langSelect) {
+    if (!langSelect.options.length) {
+      const autoOpt = new Option(t('auto'), 'auto');
+      langSelect.add(autoOpt);
+      for (const [code, dict] of Object.entries(messages)) {
+        langSelect.add(new Option(dict.name, code));
+      }
+    } else {
+      langSelect.options[0].textContent = t('auto');
+    }
+    langSelect.value = manualLang || 'auto';
+  }
+}
+
+function populateWorkHourSelects() {
+  const ws = document.getElementById('workStart');
+  const we = document.getElementById('workEnd');
+  if (!ws || !we || ws.options.length > 0) return;
+  for (let h = 0; h <= 22; h++) {
+    ws.add(new Option(`${String(h).padStart(2, '0')}:00`, String(h)));
+  }
+  for (let h = 1; h <= 24; h++) {
+    we.add(new Option(`${String(h).padStart(2, '0')}:00`, String(h)));
+  }
+}
+
+function syncControlsFromState() {
+  const dateInput = document.getElementById('meetingDate');
+  if (dateInput && dateInput.value !== state.date) dateInput.value = state.date;
+
+  const durSelect = document.getElementById('durationSelect');
+  if (durSelect) durSelect.value = String(state.duration);
+
+  const fmtBtn = document.getElementById('formatToggle');
+  if (fmtBtn) fmtBtn.textContent = state.clock24 ? '24H' : '12H';
+
+  const slider = document.getElementById('timeSlider');
+  if (slider) slider.value = String(Math.round(state.startMin / 30));
+
+  const ws = document.getElementById('workStart');
+  const we = document.getElementById('workEnd');
+  if (ws) ws.value = String(state.workStart);
+  if (we) we.value = String(state.workEnd);
+}
+
+function renderSelectionBands(trackEl, startFrac, spanFrac) {
+  const clampedStart = Math.max(0, startFrac);
+  const seg1End = Math.min(1, clampedStart + spanFrac);
+  if (seg1End > clampedStart) {
+    const band1 = document.createElement('div');
+    band1.className = 'selection-band';
+    band1.style.left = `${(clampedStart * 100).toFixed(3)}%`;
+    band1.style.width = `${((seg1End - clampedStart) * 100).toFixed(3)}%`;
+    trackEl.append(band1);
+  }
+  // Wrap-around overnight highlight on the start of the axis
+  if (clampedStart + spanFrac > 1) {
+    const wrapWidth = (clampedStart + spanFrac) - 1;
+    const band2 = document.createElement('div');
+    band2.className = 'selection-band';
+    band2.style.left = '0%';
+    band2.style.width = `${(Math.min(1, wrapWidth) * 100).toFixed(3)}%`;
+    trackEl.append(band2);
+  }
+}
+
+function attachTrackScrub(trackEl) {
+  let dragging = false;
+  function applyPointer(clientX) {
+    const rect = trackEl.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(0.9999, (clientX - rect.left) / rect.width));
+    const slotIdx = Math.max(0, Math.min(47, Math.floor(ratio * 48)));
+    const nextMin = slotIdx * 30;
+    if (nextMin !== state.startMin) {
+      state.startMin = nextMin;
+      persistState();
+      renderAll();
+    }
+  }
+  trackEl.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true;
+    try { trackEl.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+    applyPointer(e.clientX);
+  });
+  trackEl.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    applyPointer(e.clientX);
+  });
+  const end = () => { dragging = false; };
+  trackEl.addEventListener('pointerup', end);
+  trackEl.addEventListener('pointercancel', end);
+}
+
+function renderAll() {
+  syncControlsFromState();
+
+  const analysis = computeSlotAnalysis();
+  const startUtc = zonedToUtcMs(state.date, state.startMin, state.homeTz);
+  const endUtc = startUtc + state.duration * 60000;
+
+  // Overlap summary & chips
+  const overlapSummary = document.getElementById('overlapSummary');
+  if (overlapSummary) {
+    overlapSummary.classList.toggle('is-golden', analysis.goldenCount > 0);
+    if (state.cities.length === 1) {
+      overlapSummary.textContent = t('overlapSingle');
+    } else if (analysis.goldenCount > 0) {
+      overlapSummary.textContent = t('overlapAllWorking', { count: analysis.goldenCount });
+    } else {
+      overlapSummary.textContent = t('overlapCompromise');
+    }
+  }
+
+  const chipsEl = document.getElementById('overlapChips');
+  if (chipsEl) {
+    chipsEl.replaceChildren();
+    for (const pick of analysis.picks) {
+      const pUtc = zonedToUtcMs(state.date, pick.startMin, state.homeTz);
+      const peUtc = pUtc + state.duration * 60000;
+      const sp = zonedParts(pUtc, state.homeTz);
+      const ep = zonedParts(peUtc, state.homeTz);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'overlap-chip' +
+        (pick.allWork ? ' golden' : '') +
+        (pick.startMin === state.startMin ? ' active' : '');
+      btn.textContent = `${formatShortTime(sp.hour, sp.minute, state.clock24)}–${formatShortTime(ep.hour, ep.minute, state.clock24)}`;
+      btn.addEventListener('click', () => {
+        state.startMin = pick.startMin;
+        persistState();
+        renderAll();
+      });
+      chipsEl.append(btn);
+    }
+  }
+
+  // Scrubber label & heatmap
+  const homeStart = zonedParts(startUtc, state.homeTz);
+  const homeEnd = zonedParts(endUtc, state.homeTz);
+  const scrubLabel = document.getElementById('scrubberLabel');
+  if (scrubLabel) {
+    scrubLabel.textContent = `${t('sliderLabel', { city: cityName(state.homeTz) })}: ${formatShortTime(homeStart.hour, homeStart.minute, state.clock24)}–${formatShortTime(homeEnd.hour, homeEnd.minute, state.clock24)}`;
+  }
+  const countEl = document.getElementById('citiesCount');
+  if (countEl) countEl.textContent = t('citiesCount', { count: state.cities.length });
+
+  const heat = document.getElementById('sliderHeat');
+  if (heat) heat.style.background = buildSliderGradient(analysis);
+
+  // Desktop 24h Axis
+  const axisHome = document.getElementById('axisHomeLabel');
+  if (axisHome) axisHome.textContent = `${cityName(state.homeTz)} · ${formatUtcOffset(getOffsetMinutes(startUtc, state.homeTz))}`;
+
+  const axisHours = document.getElementById('axisHours');
+  if (axisHours) {
+    axisHours.replaceChildren();
+    for (let h = 0; h < 24; h++) {
+      const cell = document.createElement('div');
+      cell.className = 'axis-cell' + (analysis.hourQuality[h] !== 'normal' ? ` ${analysis.hourQuality[h]}` : '');
+      cell.textContent = formatAxisHour(h, state.clock24);
+      axisHours.append(cell);
+    }
+  }
+
+  // City rows
+  const listEl = document.getElementById('cityList');
+  if (listEl) {
+    listEl.replaceChildren();
+    const startFrac = state.startMin / 1440;
+    const spanFrac = state.duration / 1440;
+
+    state.cities.forEach((tz, idx) => {
+      const isHome = tz === state.homeTz;
+      const row = document.createElement('article');
+      row.className = 'city-row' + (isHome ? ' is-home' : '');
+
+      const sp = zonedParts(startUtc, tz);
+      const ep = zonedParts(endUtc, tz);
+      const offsetMin = getOffsetMinutes(startUtc, tz);
+      const dst = isDstActive(startUtc, tz);
+      const diff = calendarDayDiff(state.date, startUtc, tz);
+      const kind = classifyLocalTime(sp.hour * 60 + sp.minute, state.workStart, state.workEnd);
+
+      // Meta block
+      const meta = document.createElement('div');
+      meta.className = 'city-meta';
+
+      const nameBlock = document.createElement('div');
+      nameBlock.className = 'city-name-block';
+
+      const nameLine = document.createElement('div');
+      nameLine.className = 'city-name-line';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'city-name';
+      nameSpan.textContent = cityName(tz);
+      nameLine.append(nameSpan);
+      if (isHome) {
+        const badge = document.createElement('span');
+        badge.className = 'home-badge';
+        badge.textContent = t('cityHomeActive');
+        nameLine.append(badge);
+      }
+
+      const subLine = document.createElement('div');
+      subLine.className = 'city-sub';
+      const offSpan = document.createElement('span');
+      offSpan.textContent = formatUtcOffset(offsetMin);
+      subLine.append(offSpan);
+      const countrySpan = document.createElement('span');
+      countrySpan.textContent = cityCountry(tz);
+      subLine.append(countrySpan);
+      if (dst) {
+        const dstSpan = document.createElement('span');
+        dstSpan.className = 'dst-pill';
+        dstSpan.textContent = t('dstTag');
+        subLine.append(dstSpan);
+      }
+      nameBlock.append(nameLine, subLine);
+
+      const timeBlock = document.createElement('div');
+      timeBlock.className = 'city-time-block';
+      const rangeDiv = document.createElement('div');
+      rangeDiv.className = 'city-range';
+      rangeDiv.textContent = `${formatShortTime(sp.hour, sp.minute, state.clock24)}–${formatShortTime(ep.hour, ep.minute, state.clock24)}`;
+      const dateDiv = document.createElement('div');
+      dateDiv.className = 'city-date-line';
+      dateDiv.textContent = formatShortDate(startUtc, tz, currentLang);
+      if (diff !== 0) {
+        const shift = document.createElement('span');
+        shift.className = 'day-shift';
+        shift.textContent = diff > 0 ? `+${diff}` : `${diff}`;
+        dateDiv.append(shift);
+      }
+      timeBlock.append(rangeDiv, dateDiv);
+      meta.append(nameBlock, timeBlock);
+
+      // Interactive 24h timeline bar
+      const trackWrap = document.createElement('div');
+      trackWrap.className = 'track-wrap';
+      trackWrap.setAttribute('aria-hidden', 'true');
+      const trackGrid = document.createElement('div');
+      trackGrid.className = 'track-grid';
+
+      for (let h = 0; h < 24; h++) {
+        const hUtc = zonedToUtcMs(state.date, h * 60, state.homeTz);
+        const lp = zonedParts(hUtc, tz);
+        const hKind = classifyLocalTime(lp.hour * 60 + lp.minute, state.workStart, state.workEnd);
+        const cell = document.createElement('div');
+        const q = analysis.hourQuality[h];
+        const showMobileTick = lp.hour % 6 === 0;
+        cell.className = `hour-cell ${hKind}` + (q !== 'normal' ? ` ${q}` : '') + (showMobileTick ? ' tick-label' : '');
+        const txt = document.createElement('span');
+        txt.className = 'hr-txt';
+        txt.textContent = formatAxisHour(lp.hour, state.clock24);
+        cell.append(txt);
+        trackGrid.append(cell);
+      }
+      trackWrap.append(trackGrid);
+      renderSelectionBands(trackWrap, startFrac, spanFrac);
+      attachTrackScrub(trackWrap);
+
+      // Foot row (status pill + accessible row actions)
+      const foot = document.createElement('div');
+      foot.className = 'city-foot';
+
+      const status = document.createElement('span');
+      status.className = `status-pill ${kind}`;
+      status.textContent = kind === 'work' ? t('statusWorking') : kind === 'flex' ? t('statusFlex') : t('statusNight');
+
+      const actions = document.createElement('div');
+      actions.className = 'row-actions';
+
+      const homeBtn = document.createElement('button');
+      homeBtn.type = 'button';
+      homeBtn.className = 'row-btn' + (isHome ? ' is-active' : '');
+      homeBtn.setAttribute('aria-label', `${isHome ? t('cityHomeActive') : t('cityHomeHint')}: ${cityName(tz)}`);
+      homeBtn.append(makeSvgIcon(ICON_STAR, 16, isHome));
+      homeBtn.addEventListener('click', () => {
+        if (state.homeTz === tz) {
+          showToast(t('cityAlreadyHome'));
+          return;
+        }
+        // Keep the exact UTC instant when switching home reference city!
+        const curUtc = zonedToUtcMs(state.date, state.startMin, state.homeTz);
+        const np = zonedParts(curUtc, tz);
+        state.homeTz = tz;
+        state.date = `${np.year}-${String(np.month).padStart(2, '0')}-${String(np.day).padStart(2, '0')}`;
+        state.startMin = Math.round((np.hour * 60 + np.minute) / 30) * 30;
+        if (state.startMin >= 1440) {
+          state.date = shiftDateString(state.date, 1);
+          state.startMin = 0;
+        }
+        persistState();
+        renderAll();
+      });
+
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'row-btn';
+      upBtn.disabled = idx === 0;
+      upBtn.setAttribute('aria-label', `${t('moveUp')}: ${cityName(tz)}`);
+      upBtn.append(makeSvgIcon(ICON_UP, 16));
+      upBtn.addEventListener('click', () => {
+        if (idx === 0) return;
+        const arr = [...state.cities];
+        [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+        state.cities = arr;
+        persistState();
+        renderAll();
+      });
+
+      const downBtn = document.createElement('button');
+      downBtn.type = 'button';
+      downBtn.className = 'row-btn';
+      downBtn.disabled = idx === state.cities.length - 1;
+      downBtn.setAttribute('aria-label', `${t('moveDown')}: ${cityName(tz)}`);
+      downBtn.append(makeSvgIcon(ICON_DOWN, 16));
+      downBtn.addEventListener('click', () => {
+        if (idx >= state.cities.length - 1) return;
+        const arr = [...state.cities];
+        [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
+        state.cities = arr;
+        persistState();
+        renderAll();
+      });
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'row-btn remove-btn';
+      removeBtn.disabled = state.cities.length <= 1;
+      removeBtn.setAttribute('aria-label', `${t('removeCity')}: ${cityName(tz)}`);
+      removeBtn.append(makeSvgIcon(ICON_CLOSE, 16));
+      removeBtn.addEventListener('click', () => {
+        if (state.cities.length <= 1) return;
+        const prev = cloneState();
+        const removedLabel = cityName(tz);
+        state.cities = state.cities.filter(c => c !== tz);
+        if (state.homeTz === tz) state.homeTz = state.cities[0];
+        persistState();
+        renderAll();
+        showToast(t('cityRemovedToast', { city: removedLabel }), {
+          onUndo: () => {
+            state = prev;
+            persistState();
+            renderAll();
+            hideToast();
+          }
+        });
+      });
+
+      actions.append(homeBtn, upBtn, downBtn, removeBtn);
+      foot.append(status, actions);
+      row.append(meta, foot, trackWrap);
+      listEl.append(row);
+    });
+  }
+
+  // Invite preview
+  const preview = document.getElementById('invitePreview');
+  if (preview) preview.textContent = buildInviteText();
+}
+
+// --- Add City dialog ---
+function toggleCityInList(tz) {
+  if (!isValidTimeZone(tz)) return;
+  if (state.cities.includes(tz)) {
+    if (state.cities.length <= 1) return;
+    const prev = cloneState();
+    state.cities = state.cities.filter(c => c !== tz);
+    if (state.homeTz === tz) state.homeTz = state.cities[0];
+    persistState();
+    renderAll();
+    renderCityDialog();
+    showToast(t('cityRemovedToast', { city: cityName(tz) }), {
+      onUndo: () => {
+        state = prev;
+        persistState();
+        renderAll();
+        if (document.getElementById('cityDialog')?.open) renderCityDialog();
+        hideToast();
+      }
+    });
+  } else {
+    state.cities = [...state.cities, tz];
+    persistState();
+    renderAll();
+    renderCityDialog();
+    showToast(t('cityAddedToast', { city: cityName(tz) }));
+  }
+}
+
+function renderCityDialog() {
+  if (!lastSearchCatalog) lastSearchCatalog = getAllSearchableCities();
+  const query = (document.getElementById('citySearch')?.value || '').trim().toLowerCase();
+  const startUtc = zonedToUtcMs(state.date, state.startMin, state.homeTz);
+
+  const popEl = document.getElementById('popularChips');
+  if (popEl) {
+    popEl.replaceChildren();
+    for (const tz of POPULAR_CITY_IDS) {
+      if (!isValidTimeZone(tz)) continue;
+      const added = state.cities.includes(tz);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'pop-chip' + (added ? ' added' : '');
+      chip.textContent = (added ? '✓ ' : '+ ') + cityName(tz);
+      chip.addEventListener('click', () => toggleCityInList(tz));
+      popEl.append(chip);
+    }
+  }
+
+  const resultsEl = document.getElementById('cityResults');
+  if (!resultsEl) return;
+  resultsEl.replaceChildren();
+
+  const matches = lastSearchCatalog.filter(c => {
+    if (!query) return true;
+    const hay = `${c.en} ${c.zh} ${c.countryEn} ${c.countryZh} ${c.code} ${c.id} ${c.aliases}`.toLowerCase();
+    return hay.includes(query);
+  }).slice(0, 60);
+
+  if (!matches.length) {
+    const empty = document.createElement('li');
+    empty.style.padding = '16px 6px';
+    empty.style.color = 'var(--muted)';
+    empty.textContent = t('cityNoResults');
+    resultsEl.append(empty);
+    return;
+  }
+
+  for (const c of matches) {
+    const added = state.cities.includes(c.id);
+    const li = document.createElement('li');
+    li.className = 'city-result-item';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'city-result-btn' + (added ? ' added' : '');
+
+    const left = document.createElement('span');
+    left.className = 'cr-left';
+    const title = document.createElement('span');
+    title.className = 'cr-title';
+    title.textContent = currentLang === 'zh-TW' ? c.zh : c.en;
+    const sub = document.createElement('span');
+    sub.className = 'cr-sub';
+    const altName = currentLang === 'zh-TW' ? c.en : c.countryEn;
+    sub.textContent = `${altName} · ${c.id}`;
+    left.append(title, sub);
+
+    const right = document.createElement('span');
+    right.className = 'cr-right';
+    const p = zonedParts(startUtc, c.id);
+    const off = formatUtcOffset(getOffsetMinutes(startUtc, c.id));
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'cr-time';
+    timeSpan.textContent = `${formatShortTime(p.hour, p.minute, state.clock24)} · ${off}`;
+    right.append(timeSpan);
+    if (added) {
+      const badge = document.createElement('span');
+      badge.className = 'cr-badge';
+      badge.textContent = `✓ ${t('cityAdded')}`;
+      right.append(badge);
+    }
+
+    btn.append(left, right);
+    btn.addEventListener('click', () => toggleCityInList(c.id));
+    li.append(btn);
+    resultsEl.append(li);
+  }
+}
+
+// --- Language switching ---
+function setLanguage(choice) {
+  if (choice === 'auto') {
+    manualLang = null;
+    removeStorage(LANG_KEY);
+    currentLang = detectLanguage(navigator.languages, navigator.language);
+  } else if (Object.hasOwn(messages, choice)) {
+    manualLang = choice;
+    writeStorage(LANG_KEY, choice);
+    currentLang = choice;
+  }
+  applyLanguageChrome();
+  renderAll();
+  if (document.getElementById('cityDialog')?.open) renderCityDialog();
+}
+
+// --- Event wiring ---
+function init() {
+  currentLang = resolveInitialLanguage();
+  populateWorkHourSelects();
+  applyLanguageChrome();
+
+  // If brand-new session with no saved state or share URL, snap to the highest-ranked slot!
+  if (!fromShare && !readStorage(STORAGE_KEY)) {
+    const initAnalysis = computeSlotAnalysis();
+    if (initAnalysis.bestStartMin !== null) {
+      state.startMin = initAnalysis.bestStartMin;
+    }
+  }
+  renderAll();
+
+  // Error banner reset button (resets state cleanly without forcing a reload)
+  document.getElementById('errorResetBtn')?.addEventListener('click', () => {
+    removeStorage(STORAGE_KEY);
+    state = buildDefaultState();
+    const initAnalysis = computeSlotAnalysis();
+    if (initAnalysis.bestStartMin !== null) state.startMin = initAnalysis.bestStartMin;
+    meetingTitle = '';
+    const titleEl = document.getElementById('meetingTitle');
+    if (titleEl) titleEl.value = '';
+    const banner = document.getElementById('errorBanner');
+    if (banner) banner.hidden = true;
+    renderAll();
+    showToast(t('resetDone'));
+  });
+
+  // Language controls
+  document.getElementById('langQuick')?.addEventListener('click', () => {
+    setLanguage(currentLang === 'zh-TW' ? 'en' : 'zh-TW');
+  });
+  document.getElementById('language')?.addEventListener('change', e => {
+    setLanguage(e.target.value);
+  });
+
+  // Help dialog
+  const helpDialog = document.getElementById('helpDialog');
+  document.getElementById('help')?.addEventListener('click', () => {
+    helpDialog?.showModal();
+  });
+
+  // City dialog
+  const cityDialog = document.getElementById('cityDialog');
+  document.getElementById('addCityBtn')?.addEventListener('click', () => {
+    const search = document.getElementById('citySearch');
+    if (search) search.value = '';
+    renderCityDialog();
+    cityDialog?.showModal();
+    setTimeout(() => search?.focus(), 40);
+  });
+  document.getElementById('citySearch')?.addEventListener('input', renderCityDialog);
+
+  // Date & duration & clock format
+  document.getElementById('prevDay')?.addEventListener('click', () => {
+    state.date = shiftDateString(state.date, -1);
+    persistState();
+    renderAll();
+  });
+  document.getElementById('nextDay')?.addEventListener('click', () => {
+    state.date = shiftDateString(state.date, 1);
+    persistState();
+    renderAll();
+  });
+  document.getElementById('todayBtn')?.addEventListener('click', () => {
+    state.date = todayDateString(state.homeTz);
+    persistState();
+    renderAll();
+  });
+  document.getElementById('meetingDate')?.addEventListener('change', e => {
+    if (parseDateString(e.target.value)) {
+      state.date = e.target.value;
+      persistState();
+      renderAll();
+    } else {
+      e.target.value = state.date;
+    }
+  });
+  document.getElementById('durationSelect')?.addEventListener('change', e => {
+    const v = Number(e.target.value);
+    if (ALLOWED_DURATIONS.includes(v)) {
+      state.duration = v;
+      persistState();
+      renderAll();
+    }
+  });
+  document.getElementById('formatToggle')?.addEventListener('click', () => {
+    state.clock24 = !state.clock24;
+    persistState();
+    renderAll();
+  });
+
+  // Scrubber slider
+  document.getElementById('timeSlider')?.addEventListener('input', e => {
+    const idx = Math.max(0, Math.min(47, Number(e.target.value)));
+    state.startMin = idx * 30;
+    persistState();
+    renderAll();
+  });
+
+  // Meeting title (kept ephemeral in memory, never saved in share link)
+  document.getElementById('meetingTitle')?.addEventListener('input', e => {
+    meetingTitle = e.target.value;
+    const preview = document.getElementById('invitePreview');
+    if (preview) preview.textContent = buildInviteText();
+  });
+
+  // Invite actions
+  document.getElementById('copyInviteBtn')?.addEventListener('click', async () => {
+    const ok = await copyTextSafe(buildInviteText(), document.getElementById('invitePreview'));
+    showToast(ok ? t('copiedInvite') : t('copyFailed'));
+  });
+  document.getElementById('copyShareBtn')?.addEventListener('click', async () => {
+    const ok = await copyTextSafe(buildSharePayload(), document.getElementById('invitePreview'));
+    showToast(ok ? t('copiedShare') : t('copyFailed'));
+  });
+  document.getElementById('exportIcsBtn')?.addEventListener('click', exportIcs);
+
+  // Working hours prefs
+  document.getElementById('workStart')?.addEventListener('change', e => {
+    const v = Number(e.target.value);
+    if (Number.isInteger(v) && v >= 0 && v <= 22) {
+      state.workStart = v;
+      if (state.workEnd <= state.workStart) state.workEnd = Math.min(24, state.workStart + 1);
+      persistState();
+      renderAll();
+    }
+  });
+  document.getElementById('workEnd')?.addEventListener('change', e => {
+    const v = Number(e.target.value);
+    if (Number.isInteger(v) && v >= 1 && v <= 24) {
+      state.workEnd = v;
+      if (state.workStart >= state.workEnd) state.workStart = Math.max(0, state.workEnd - 1);
+      persistState();
+      renderAll();
+    }
+  });
+
+  // JSON Backup / Import / Reset
+  document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+    const payload = JSON.stringify({
+      app: 'world-meet',
+      exportedAt: new Date().toISOString(),
+      ...state
+    }, null, 2) + '\n';
+    downloadBlob(payload, `world-meet-backup-${state.date}.json`, 'application/json');
+    showToast(t('backupExported'));
+  });
+
+  const importInput = document.getElementById('importJsonInput');
+  document.getElementById('importJsonBtn')?.addEventListener('click', () => {
+    if (importInput) {
+      importInput.value = '';
+      importInput.click();
+    }
+  });
+  importInput?.addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.cities) || !parsed.cities.some(isValidTimeZone)) {
+        throw Error('Invalid backup');
+      }
+      const prev = cloneState();
+      state = sanitizeState(parsed);
+      persistState();
+      renderAll();
+      showToast(t('backupImported'), {
+        onUndo: () => {
+          state = prev;
+          persistState();
+          renderAll();
+          hideToast();
+        }
+      });
+    } catch {
+      showToast(t('backupInvalid'));
+    }
+  });
+
+  document.getElementById('resetDefaultsBtn')?.addEventListener('click', () => {
+    const prev = cloneState();
+    state = buildDefaultState();
+    const initAnalysis = computeSlotAnalysis();
+    if (initAnalysis.bestStartMin !== null) state.startMin = initAnalysis.bestStartMin;
+    meetingTitle = '';
+    const titleEl = document.getElementById('meetingTitle');
+    if (titleEl) titleEl.value = '';
+    persistState();
+    renderAll();
+    showToast(t('resetDone'), {
+      onUndo: () => {
+        state = prev;
+        persistState();
+        renderAll();
+        hideToast();
+      }
+    });
+  });
+
+  // Toast undo button
+  document.getElementById('toastUndo')?.addEventListener('click', () => {
+    if (typeof undoAction === 'function') {
+      const fn = undoAction;
+      undoAction = null;
+      fn();
+    }
+  });
+
+  // Global keyboard shortcuts ('?' opens help)
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === '?' && helpDialog && !helpDialog.open) {
+      e.preventDefault();
+      helpDialog.showModal();
+    }
+  });
+
+  // Sync hash changes (e.g. pasting a different share link in address bar)
+  window.addEventListener('hashchange', () => {
+    const shared = parseHashState();
+    if (shared) {
+      state = shared;
+      renderAll();
+    }
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'world-meet-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = (messages[document.documentElement.lang] || messages.en).download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
