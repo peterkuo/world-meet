@@ -1478,6 +1478,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <p data-text="fixedVersion"></p>
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=world-meet&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
@@ -1512,7 +1513,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndo" class="toast-undo" type="button" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1621,7 +1622,8 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "shareFooterNote": "Proposed with World Meet",
-    "citiesCount": "{count} cities"
+    "citiesCount": "{count} cities",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1724,7 +1726,8 @@ const messages = {
     "updated": "新版已下載，下次開啟時生效。",
     "updateFailed": "更新失敗，請確認連線後再試。",
     "shareFooterNote": "使用跨時區會議規劃（World Meet）產生",
-    "citiesCount": "共 {count} 個城市"
+    "citiesCount": "共 {count} 個城市",
+    "shareApp": "分享這個 App"
   }
 };
 
@@ -3379,6 +3382,20 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>

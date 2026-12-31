@@ -104,7 +104,8 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "shareFooterNote": "Proposed with World Meet",
-    "citiesCount": "{count} cities"
+    "citiesCount": "{count} cities",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -207,7 +208,8 @@ const messages = {
     "updated": "新版已下載，下次開啟時生效。",
     "updateFailed": "更新失敗，請確認連線後再試。",
     "shareFooterNote": "使用跨時區會議規劃（World Meet）產生",
-    "citiesCount": "共 {count} 個城市"
+    "citiesCount": "共 {count} 個城市",
+    "shareApp": "分享這個 App"
   }
 };
 
